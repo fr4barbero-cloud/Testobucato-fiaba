@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Testo bucato – 7 schermate</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --fs: clamp(16px, 2.1vw, 26px);
+    --h1: clamp(20px, 2.6vw, 36px);
+    --h2: clamp(15px, 1.9vw, 22px);
+
+    --wrapW: min(1180px, 96vw);
+    --radius: 14px;
+
+    --gapMinW: clamp(105px, 16vw, 220px);
+    --gapPadV: clamp(7px, 1.0vw, 12px);
+    --gapPadH: clamp(10px, 1.2vw, 14px);
+
+    --choiceMinW: clamp(120px, 18vw, 220px);
+    --choicePadV: clamp(8px, 1.0vw, 12px);
+    --choicePadH: clamp(10px, 1.2vw, 14px);
+
+    --btnFs: clamp(13px, 1.6vw, 18px);
+    --btnPadV: clamp(8px, 1.0vw, 12px);
+    --btnPadH: clamp(10px, 1.2vw, 16px);
+    --btnMinW: clamp(110px, 14vw, 180px);
+
+    --panelGap: clamp(10px, 1.4vw, 18px);
+  }
+
+  body{
+    font-family:'Atkinson Hyperlegible', sans-serif;
+    margin:0;
+    padding: clamp(10px, 1.8vw, 22px);
+    text-align:center;
+    font-size: var(--fs);
+    background:#fff;
+  }
+
+  .wrap{
+    width: var(--wrapW);
+    margin: 0 auto;
+  }
+
+  h1{
+    margin: 0 0 6px;
+    font-size: var(--h1);
+    line-height:1.1;
+  }
+
+  h2{
+    margin: 0 0 10px;
+    font-size: var(--h2);
+    font-weight:800;
+    line-height:1.2;
+  }
+
+  .text-box{
+    border: 3px solid #4CAF50;
+    padding: clamp(16px, 2.2vw, 28px);
+    border-radius: calc(var(--radius) + 2px);
+    text-align:left;
+    line-height:1.75;
+    font-size: var(--fs);
+    height:auto;
+    overflow:visible;
+    word-break: break-word;
+  }
+
+  @media (max-height: 650px){
+    .text-box{
+      max-height: 65vh;
+      overflow-y: auto;
+    }
+  }
+
+  .gap{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-width: var(--gapMinW);
+    max-width: 100%;
+    padding: var(--gapPadV) var(--gapPadH);
+    border: 2px solid #1e5ed6;
+    border-radius: var(--radius);
+    margin: 6px 6px;
+    cursor:pointer;
+    background:#fff;
+    font-weight:900;
+    user-select:none;
+    transition: background-color .15s, border-color .15s, outline-color .15s;
+    box-sizing:border-box;
+    touch-action: manipulation;
+  }
+
+  .gap.empty{ color:#555; letter-spacing:1px; }
+  .gap.selected{ outline: 5px solid rgba(30,94,214,.18); }
+  .gap.filled{ background:#dff3ff; }
+
+  .gap.correct{
+    border-color:#2e7d32 !important;
+    background:#c8e6c9 !important;
+    color:#1b5e20;
+  }
+  .gap.wrong{
+    border-color:#c62828 !important;
+    background:#ffcdd2 !important;
+    color:#b71c1c;
+  }
+
+  .gap:focus-visible{
+    outline: 5px solid rgba(30,94,214,.30);
+  }
+
+  .bottom{ margin-top: var(--panelGap); }
+
+  #choices{
+    display:flex;
+    flex-wrap:wrap;
+    gap: clamp(8px, 1.2vw, 14px);
+    justify-content:center;
+    margin: 0 auto;
+  }
+
+  .choice{
+    border: 3px solid #87CEEB;
+    padding: var(--choicePadV) var(--choicePadH);
+    border-radius: calc(var(--radius) + 2px);
+    cursor:pointer;
+    background:#fff;
+    font-weight:900;
+    user-select:none;
+    min-width: var(--choiceMinW);
+    font-size: var(--fs);
+    transition: background-color .15s, transform .05s;
+    box-sizing:border-box;
+    touch-action: manipulation;
+  }
+
+  .choice:hover{ background:#f3f3f3; }
+  .choice:active{ transform: scale(.98); }
+  .choice:focus-visible{ outline: 5px solid rgba(30,94,214,.20); }
+
+  .btn-row, .nav-row{
+    margin-top: 10px;
+    display:flex;
+    gap: 10px;
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+
+  button{
+    padding: var(--btnPadV) var(--btnPadH);
+    border:none;
+    border-radius: calc(var(--radius) + 2px);
+    font-size: var(--btnFs);
+    font-weight:900;
+    cursor:pointer;
+    min-width: var(--btnMinW);
+    box-sizing:border-box;
+    touch-action: manipulation;
+  }
+
+  #checkBtn{ background:#4CAF50; color:#fff; }
+  #checkBtn:disabled{ opacity:.45; cursor:not-allowed; }
+
+  #retryBtn{ background:#ff9800; color:#fff; display:none; }
+  #resetBtn{ background:#607d8b; color:#fff; }
+
+  .nav-btn{ background:#1e5ed6; color:#fff; }
+  .nav-btn:disabled{ opacity:.4; cursor:not-allowed; }
+
+  #screenInfo{
+    font-weight:900;
+    font-size: var(--btnFs);
+    padding: var(--btnPadV) var(--btnPadH);
+    border-radius: calc(var(--radius) + 2px);
+    border: 2px solid rgba(0,0,0,.08);
+    background: #fafafa;
+    min-width: min(520px, 92vw);
+    box-sizing:border-box;
+  }
+
+  #msg{
+    margin-top: 10px;
+    font-size: var(--btnFs);
+    font-weight:900;
+    min-height: 1.2em;
+  }
+
+  .confetti{
+    position:fixed;
+    top:-18px;
+    width:12px;
+    height:18px;
+    opacity:0.95;
+    pointer-events:none;
+    z-index:9999;
+    border-radius:4px;
+    animation: confetti-fall linear forwards;
+  }
+  @keyframes confetti-fall{
+    to{ transform: translateY(calc(100vh + 60px)) rotate(980deg); }
+  }
+
+  @media (max-width: 640px){
+    :root{
+      --gapMinW: min(150px, 44vw);
+      --choiceMinW: min(160px, 86vw);
+      --btnMinW: min(160px, 46vw);
+    }
+    h2{ margin-bottom: 14px; }
+    .gap{ margin: 8px 6px; }
+    #screenInfo{ min-width: 100%; }
+    .nav-row{ gap: 8px; }
+  }
+</style>
+</head>
+
+<body>
+  <div class="wrap">
+    <h1>Testo bucato</h1>
+    <h2>Clicca su un riquadro nel testo e poi scegli la parola</h2>
+
+    <div class="text-box" id="text"></div>
+
+    <div class="bottom">
+      <div id="choices"></div>
+
+      <div class="btn-row">
+        <button id="checkBtn" disabled>Controlla</button>
+        <button id="retryBtn">Riprova</button>
+        <button id="resetBtn">Reset</button>
+      </div>
+
+      <div class="nav-row">
+        <button class="nav-btn" id="prevBtn">Indietro</button>
+        <div id="screenInfo"></div>
+        <button class="nav-btn" id="nextBtn">Avanti</button>
+      </div>
+
+      <div id="msg" aria-live="polite"></div>
+    </div>
+  </div>
+
+<script>
+/* ======================================================
+   7 SCHERMATE: TESTI, RISPOSTE, PAROLE (INSERITE)
+   ====================================================== */
+const screens = [
+  {
+    title: "Frase 1",
+    textWithGaps: "La fiaba è un racconto di tipo [1] e presenta spesso elementi [2].",
+    correctAnswers: ["fantastico", "magici"],
+    words: ["fantastico", "realistico", "magici", "scientifici"]
+  },
+  {
+    title: "Frase 2",
+    textWithGaps: "La storia si svolge in un tempo [1] e in un luogo [2].",
+    correctAnswers: ["indefinito", "lontano"],
+    words: ["indefinito", "storico", "lontano", "reale"]
+  },
+  {
+    title: "Frase 3",
+    textWithGaps: "Il [1] è il personaggio principale e deve affrontare una situazione [2].",
+    correctAnswers: ["protagonista", "difficile"],
+    words: ["protagonista", "narratore", "difficile", "quotidiana"]
+  },
+  {
+    title: "Frase 4",
+    textWithGaps: "L’[1] si oppone al protagonista e rappresenta il [2].",
+    correctAnswers: ["antagonista", "male"],
+    words: ["antagonista", "aiutante", "male", "bene"]
+  },
+  {
+    title: "Frase 5",
+    textWithGaps: "Nel racconto compare spesso un [1] che aiuta il protagonista con poteri [2].",
+    correctAnswers: ["aiutante", "magici"],
+    words: ["aiutante", "nemico", "magici", "tecnologici"]
+  },
+  {
+    title: "Frase 6",
+    textWithGaps: "Il protagonista deve superare una [1] per raggiungere il suo [2].",
+    correctAnswers: ["prova", "obiettivo"],
+    words: ["prova", "vacanza", "obiettivo", "passatempo"]
+  },
+  {
+    title: "Frase 7",
+    textWithGaps: "La fiaba si conclude quasi sempre con un [1] che ristabilisce la [2].",
+    correctAnswers: ["lieto fine", "giustizia"],
+    words: ["lieto fine", "finale aperto", "giustizia", "confusione"]
+  }
+];
+
+/* =========================
+   STATO: memorizza risposte
+   ========================= */
+const screenState = screens.map(s => ({
+  answers: new Array(s.correctAnswers.length).fill(""),
+  checked: false,
+  autoResetTimerId: null
+}));
+
+/* =========================
+   ELEMENTI
+   ========================= */
+const textDiv = document.getElementById("text");
+const choicesDiv = document.getElementById("choices");
+const checkBtn = document.getElementById("checkBtn");
+const resetBtn = document.getElementById("resetBtn");
+const retryBtn = document.getElementById("retryBtn");
+const msg = document.getElementById("msg");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+const screenInfo = document.getElementById("screenInfo");
+
+let currentScreen = 0;
+let selectedGap = null;
+
+function escapeHtml(str){
+  return str
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;");
+}
+
+function allFilled(){
+  const st = screenState[currentScreen];
+  return st.answers.every(a => (a || "").trim() !== "");
+}
+
+function setCheckEnabled(){
+  checkBtn.disabled = !allFilled() || screenState[currentScreen].checked;
+}
+
+function clearConfetti(){
+  document.querySelectorAll(".confetti").forEach(el => el.remove());
+}
+
+function cancelAutoResetTimer(screenIndex){
+  const st = screenState[screenIndex];
+  if(st.autoResetTimerId){
+    clearTimeout(st.autoResetTimerId);
+    st.autoResetTimerId = null;
+  }
+}
+
+function resetScreenState(screenIndex){
+  cancelAutoResetTimer(screenIndex);
+  const st = screenState[screenIndex];
+  st.answers = new Array(screens[screenIndex].correctAnswers.length).fill("");
+  st.checked = false;
+}
+
+function scheduleAutoResetAfterCheck(screenIndex){
+  cancelAutoResetTimer(screenIndex);
+  screenState[screenIndex].autoResetTimerId = setTimeout(() => {
+    resetScreenState(screenIndex);
+    if(currentScreen === screenIndex){
+      renderScreen();
+      msg.textContent = "";
+    }
+  }, 60000);
+}
+
+function saveCurrentAnswersFromDOM(){
+  const st = screenState[currentScreen];
+  const gaps = [...textDiv.querySelectorAll(".gap")];
+  gaps.forEach(g => {
+    const idx = Number(g.dataset.index);
+    st.answers[idx] = (g.dataset.word || "").trim();
+  });
+}
+
+function selectGap(gap){
+  textDiv.querySelectorAll(".gap").forEach(g => g.classList.remove("selected"));
+  selectedGap = gap;
+  gap.classList.add("selected");
+}
+
+function paintCheckResults(){
+  const s = screens[currentScreen];
+  const st = screenState[currentScreen];
+
+  textDiv.querySelectorAll(".gap").forEach(gap=>{
+    const idx = Number(gap.dataset.index);
+    const given = (st.answers[idx] || "").trim().toLowerCase();
+    const correct = (s.correctAnswers[idx] || "").trim().toLowerCase();
+
+    gap.classList.remove("correct","wrong","selected");
+
+    if(given === correct){
+      gap.classList.add("correct");
+    }else{
+      gap.classList.add("wrong");
+    }
+  });
+}
+
+function applyStateToDOM(){
+  const st = screenState[currentScreen];
+  const gaps = [...textDiv.querySelectorAll(".gap")];
+
+  gaps.forEach(g => {
+    const idx = Number(g.dataset.index);
+    const word = (st.answers[idx] || "").trim();
+    g.dataset.word = word;
+
+    g.classList.remove("empty","filled","correct","wrong","selected");
+
+    if(word){
+      g.textContent = word;
+      g.classList.add("filled");
+      g.setAttribute("aria-label", `Spazio ${idx+1}, compilato: ${word}`);
+    } else {
+      g.textContent = "_____";
+      g.classList.add("empty");
+      g.setAttribute("aria-label", `Spazio ${idx+1}, vuoto`);
+    }
+  });
+
+  if(st.checked){
+    paintCheckResults();
+    retryBtn.style.display = "inline-block";
+  } else {
+    retryBtn.style.display = "none";
+  }
+
+  setCheckEnabled();
+}
+
+function renderScreen(){
+  clearConfetti();
+  msg.textContent = "";
+  selectedGap = null;
+
+  const s = screens[currentScreen];
+
+  screenInfo.textContent = `${s.title}  –  ${currentScreen + 1} / ${screens.length}`;
+
+  const safe = escapeHtml(s.textWithGaps);
+  textDiv.innerHTML = safe.replace(/\[(\d+)\]/g, (m,n)=>{
+    const idx = Number(n) - 1;
+    return `<span class="gap empty" data-index="${idx}" data-word="" role="button" tabindex="0">_____</span>`;
+  });
+
+  textDiv.querySelectorAll(".gap").forEach(gap=>{
+    gap.addEventListener("click", ()=> selectGap(gap));
+    gap.addEventListener("keydown", (e)=>{
+      if(e.key === "Enter" || e.key === " "){
+        e.preventDefault();
+        selectGap(gap);
+      }
+    });
+  });
+
+  choicesDiv.innerHTML = "";
+  s.words.forEach(word=>{
+    const div = document.createElement("div");
+    div.className = "choice";
+    div.textContent = word;
+    div.setAttribute("role","button");
+    div.setAttribute("tabindex","0");
+    div.setAttribute("aria-label", `Scegli parola: ${word}`);
+
+    const applyWord = ()=>{
+      if(!selectedGap) return;
+      if(screenState[currentScreen].checked) return;
+
+      selectedGap.textContent = word;
+      selectedGap.dataset.word = word;
+
+      selectedGap.classList.remove("empty","correct","wrong");
+      selectedGap.classList.add("filled");
+
+      const idx = Number(selectedGap.dataset.index);
+      screenState[currentScreen].answers[idx] = word;
+
+      selectedGap.classList.remove("selected");
+      selectedGap = null;
+
+      msg.textContent = "";
+      setCheckEnabled();
+    };
+
+    div.addEventListener("click", applyWord);
+    div.addEventListener("keydown", (e)=>{
+      if(e.key === "Enter" || e.key === " "){
+        e.preventDefault();
+        applyWord();
+      }
+    });
+
+    choicesDiv.appendChild(div);
+  });
+
+  prevBtn.disabled = currentScreen === 0;
+  nextBtn.disabled = currentScreen === screens.length - 1;
+
+  applyStateToDOM();
+}
+
+function checkAnswers(){
+  if(!allFilled()){
+    msg.textContent = "Completa tutti i buchi prima di controllare.";
+    setCheckEnabled();
+    return;
+  }
+
+  saveCurrentAnswersFromDOM();
+
+  const s = screens[currentScreen];
+  const st = screenState[currentScreen];
+
+  let allCorrect = true;
+
+  textDiv.querySelectorAll(".gap").forEach(gap=>{
+    const idx = Number(gap.dataset.index);
+    const given = (st.answers[idx] || "").trim().toLowerCase();
+    const correct = (s.correctAnswers[idx] || "").trim().toLowerCase();
+
+    gap.classList.remove("correct","wrong","selected");
+
+    if(given === correct){
+      gap.classList.add("correct");
+    }else{
+      gap.classList.add("wrong");
+      allCorrect = false;
+    }
+  });
+
+  st.checked = true;
+  retryBtn.style.display = "inline-block";
+  msg.textContent = allCorrect ? "Tutte corrette." : "Ci sono errori. Premi Reset o attendi 1 minuto.";
+
+  if(allCorrect) explosionConfetti();
+
+  scheduleAutoResetAfterCheck(currentScreen);
+  setCheckEnabled();
+}
+
+function retry(){
+  textDiv.querySelectorAll(".gap").forEach(g=>{
+    g.classList.remove("correct","wrong","selected");
+  });
+  msg.textContent = "";
+  clearConfetti();
+}
+
+function resetScreen(){
+  resetScreenState(currentScreen);
+  renderScreen();
+}
+
+function goPrev(){
+  saveCurrentAnswersFromDOM();
+  if(currentScreen > 0){
+    currentScreen--;
+    renderScreen();
+  }
+}
+
+function goNext(){
+  saveCurrentAnswersFromDOM();
+  if(currentScreen < screens.length - 1){
+    currentScreen++;
+    renderScreen();
+  }
+}
+
+/* ===== CORIANDOLI ===== */
+function randomInt(min, max){
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+function randomColor(){
+  const palette = ["#ff5252","#ff9800","#ffeb3b","#4caf50","#00bcd4","#2196f3","#9c27b0","#ffffff"];
+  return palette[randomInt(0, palette.length - 1)];
+}
+function explosionConfetti(){
+  clearConfetti();
+  const count = 220;
+  const durationMin = 1100;
+  const durationMax = 2200;
+
+  for(let i=0;i<count;i++){
+    const c = document.createElement("div");
+    c.className = "confetti";
+
+    const center = 50;
+    const spread = 60;
+    const left = center + (Math.random() * spread - spread/2);
+    c.style.left = Math.max(0, Math.min(100, left)) + "vw";
+
+    c.style.background = randomColor();
+    c.style.width = randomInt(8, 14) + "px";
+    c.style.height = randomInt(12, 20) + "px";
+    c.style.animationDuration = randomInt(durationMin, durationMax) + "ms";
+    c.style.animationDelay = randomInt(0, 120) + "ms";
+
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), durationMax + 700);
+  }
+}
+
+/* EVENTI */
+checkBtn.addEventListener("click", checkAnswers);
+retryBtn.addEventListener("click", retry);
+resetBtn.addEventListener("click", resetScreen);
+prevBtn.addEventListener("click", goPrev);
+nextBtn.addEventListener("click", goNext);
+
+/* AVVIO */
+renderScreen();
+</script>
+</body>
+</html>
